@@ -283,7 +283,7 @@ export default function App() {
             alt=""
             referrerPolicy="no-referrer"
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-              idx === activeIndex ? 'opacity-[0.17]' : 'opacity-0'
+              idx === activeIndex ? 'opacity-[0.68]' : 'opacity-0'
             }`}
             style={{ objectPosition: slide.bgPosition ?? 'center center' }}
           />
@@ -293,7 +293,7 @@ export default function App() {
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.88) 72%, rgba(255,255,255,0.95) 100%)',
+              'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.58) 72%, rgba(255,255,255,0.74) 100%)',
           }}
         />
       </div>
