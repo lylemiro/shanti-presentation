@@ -115,7 +115,7 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
                 alt="Ayurvedic Primary Health Care cover poster showing smiling school children, Ayurvedic lifestyle, yoga and meditation, home remedies, food and nutrition, good night sleep, and the ripple effect from healthier students to healthier families, schools, community, and society"
                 referrerPolicy="no-referrer"
                 onError={() => setImageFailed(true)}
-                className="block max-h-[calc(100vh-132px)] w-auto max-w-[95vw] object-contain sm:max-h-[calc(100vh-138px)]"
+                className="block h-[min(80vh,92vw)] w-auto max-h-[calc(100vh-132px)] max-w-[95vw] object-contain sm:h-[min(84vh,90vw)] sm:max-h-[calc(100vh-136px)]"
               />
               <span
                 aria-hidden="true"

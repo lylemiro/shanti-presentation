@@ -4,7 +4,7 @@ import path from 'path';
 import { defineConfig } from 'vite';
 
 function normalizeBasePath(raw: string | undefined): string {
-  if (raw === undefined) return '/shanti-presentation/';
+  if (raw === undefined) return './';
   const trimmed = raw.replace(/^\/+|\/+$/g, '');
   return trimmed ? `/${trimmed}/` : '/';
 }
