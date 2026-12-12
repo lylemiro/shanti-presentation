@@ -106,7 +106,7 @@ export default function App() {
       if (prefersReduced) {
         current = target;
       } else {
-        const alpha = 1 - Math.exp(-8.5 * dt);
+        const alpha = 1 - Math.exp(-4.2 * dt);
         current += (target - current) * alpha;
         if (Math.abs(target - current) < 0.0008) {
           current = target;
