@@ -5,8 +5,8 @@ import imgNutritionHarvest from '../assets/images/aphc_nutrition_harvest_1797040
 import imgParentsTeachers from '../assets/images/aphc_parents_teachers_1797040267200.jpg';
 import imgVillageCommunity from '../assets/images/aphc_village_community_1797040266515.jpg';
 
-export const REFERENCE_POSTER_SRC = '/assets/aistudio/image_46102675.png';
-export const OUTLINE_IMAGE_SRC = '/assets/aistudio/image_6ba18a07.png';
+export const REFERENCE_POSTER_SRC = `${import.meta.env.BASE_URL}assets/aistudio/image_46102675.png`;
+export const OUTLINE_IMAGE_SRC = `${import.meta.env.BASE_URL}assets/aistudio/image_6ba18a07.png`;
 
 export type SlideLayoutKind =
   | 'vision'
