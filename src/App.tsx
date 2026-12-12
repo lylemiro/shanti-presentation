@@ -103,14 +103,11 @@ export default function App() {
       const target = targetPosRef.current;
       let current = progressRef.current;
 
-      if (prefersReduced) {
+      const easingRate = prefersReduced ? 16 : 4.2;
+      const alpha = 1 - Math.exp(-easingRate * dt);
+      current += (target - current) * alpha;
+      if (Math.abs(target - current) < 0.0008) {
         current = target;
-      } else {
-        const alpha = 1 - Math.exp(-4.2 * dt);
-        current += (target - current) * alpha;
-        if (Math.abs(target - current) < 0.0008) {
-          current = target;
-        }
       }
 
       progressRef.current = current;
