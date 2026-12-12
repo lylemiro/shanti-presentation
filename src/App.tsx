@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CoverScreen } from './components/CoverScreen';
 import { FluidCanvas } from './components/FluidCanvas';
 import { LightboxModal } from './components/LightboxModal';
 import { OverviewModal } from './components/OverviewModal';
@@ -30,6 +31,7 @@ const PALETTE_LABELS: Record<FluidPaletteMode, string> = {
 export default function App() {
   const totalSlides = SLIDES.length;
 
+  const [showCover, setShowCover] = useState<boolean>(true);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [paletteMode, setPaletteMode] = useState<FluidPaletteMode>('herbal-gold');
   const [overviewOpen, setOverviewOpen] = useState<boolean>(false);
@@ -45,11 +47,17 @@ export default function App() {
   const snapTimerRef = useRef<number | null>(null);
   const wheelAnchorRef = useRef<number>(0);
   const wheelActiveRef = useRef<boolean>(false);
+  const showCoverRef = useRef<boolean>(true);
+  const coverLockUntilRef = useRef<number>(0);
 
   const modalOpenRef = useRef<boolean>(false);
   useEffect(() => {
     modalOpenRef.current = overviewOpen || lightbox.src !== null;
   }, [overviewOpen, lightbox.src]);
+
+  useEffect(() => {
+    showCoverRef.current = showCover;
+  }, [showCover]);
 
   const jumpToSlide = useCallback(
     (index: number) => {
@@ -64,6 +72,24 @@ export default function App() {
     },
     [totalSlides]
   );
+
+  const startPresentation = useCallback(
+    (index = 0) => {
+      coverLockUntilRef.current = performance.now() + 550;
+      showCoverRef.current = false;
+      setShowCover(false);
+      jumpToSlide(index);
+    },
+    [jumpToSlide]
+  );
+
+  const returnToCover = useCallback(() => {
+    coverLockUntilRef.current = performance.now() + 550;
+    setNotesOpen(false);
+    jumpToSlide(0);
+    showCoverRef.current = true;
+    setShowCover(true);
+  }, [jumpToSlide]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -143,12 +169,31 @@ export default function App() {
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (modalOpenRef.current) return;
+      if (performance.now() < coverLockUntilRef.current) {
+        e.preventDefault();
+        return;
+      }
+
+      const rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+
+      if (showCoverRef.current) {
+        e.preventDefault();
+        if (rawDelta > 18) {
+          startPresentation(0);
+        }
+        return;
+      }
+
       if (window.innerWidth < 1024 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         return;
       }
 
       e.preventDefault();
-      const rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+
+      if (activeIdxRef.current === 0 && progressRef.current <= 0.02 && rawDelta < -45) {
+        returnToCover();
+        return;
+      }
 
       if (!wheelActiveRef.current) {
         wheelActiveRef.current = true;
@@ -185,7 +230,7 @@ export default function App() {
         window.clearTimeout(snapTimerRef.current);
       }
     };
-  }, [totalSlides]);
+  }, [returnToCover, startPresentation, totalSlides]);
 
   // Touch Swipe Support
   useEffect(() => {
@@ -203,7 +248,7 @@ export default function App() {
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (!dragging || modalOpenRef.current) return;
+      if (!dragging || modalOpenRef.current || showCoverRef.current) return;
       const dx = startX - e.touches[0].clientX;
       const dy = startY - e.touches[0].clientY;
       if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 12) {
@@ -214,9 +259,21 @@ export default function App() {
       }
     };
 
-    const onTouchEnd = () => {
+    const onTouchEnd = (e: TouchEvent) => {
       if (!dragging) return;
       dragging = false;
+
+      if (showCoverRef.current) {
+        const endX = e.changedTouches[0]?.clientX ?? startX;
+        const endY = e.changedTouches[0]?.clientY ?? startY;
+        const dx = startX - endX;
+        const dy = startY - endY;
+        if (Math.abs(dx) > Math.abs(dy) && dx > 48) {
+          startPresentation(0);
+        }
+        return;
+      }
+
       const delta = targetPosRef.current - Math.round(startPos);
       if (Math.abs(delta) > 0.14) {
         jumpToSlide(Math.round(startPos) + Math.sign(delta));
@@ -233,13 +290,19 @@ export default function App() {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [jumpToSlide, totalSlides]);
+  }, [jumpToSlide, startPresentation, totalSlides]);
 
   // Keyboard Navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const targetTag = (e.target as HTMLElement | null)?.tagName;
       if (targetTag === 'INPUT' || targetTag === 'TEXTAREA') return;
+
+      if (showCoverRef.current && !modalOpenRef.current && e.key === 'Enter') {
+        e.preventDefault();
+        startPresentation(0);
+        return;
+      }
 
       const action = resolveKeyboardAction(e.key, modalOpenRef.current, totalSlides);
       if (action.type === 'none') return;
@@ -248,16 +311,26 @@ export default function App() {
       if (action.type === 'close-modals') {
         setOverviewOpen(false);
         setLightbox({ src: null, caption: '' });
-      } else if (action.type === 'next') {
-        jumpToSlide(Math.round(targetPosRef.current) + 1);
-      } else if (action.type === 'prev') {
-        jumpToSlide(Math.round(targetPosRef.current) - 1);
-      } else if (action.type === 'goto') {
-        jumpToSlide(action.index);
       } else if (action.type === 'toggle-overview') {
         setOverviewOpen((prev) => !prev);
       } else if (action.type === 'toggle-fullscreen') {
         toggleFullscreen();
+      } else if (showCoverRef.current) {
+        if (action.type === 'next') {
+          startPresentation(0);
+        } else if (action.type === 'goto') {
+          startPresentation(action.index);
+        }
+      } else if (action.type === 'next') {
+        jumpToSlide(Math.round(targetPosRef.current) + 1);
+      } else if (action.type === 'prev') {
+        if (Math.round(targetPosRef.current) === 0) {
+          returnToCover();
+        } else {
+          jumpToSlide(Math.round(targetPosRef.current) - 1);
+        }
+      } else if (action.type === 'goto') {
+        jumpToSlide(action.index);
       } else if (action.type === 'toggle-notes') {
         setNotesOpen((prev) => !prev);
       }
@@ -265,7 +338,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [jumpToSlide, toggleFullscreen, totalSlides]);
+  }, [jumpToSlide, returnToCover, startPresentation, toggleFullscreen, totalSlides]);
 
   const activeSlide = SLIDES[activeIndex] ?? SLIDES[0];
 
@@ -305,12 +378,12 @@ export default function App() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-3 sm:px-8 sm:py-5 lg:px-11">
         <button
           type="button"
-          onClick={() => jumpToSlide(0)}
+          onClick={returnToCover}
           aria-label="Shanti APHC — Return to Cover"
           className="pointer-events-auto rounded-full border border-[#18181b]/10 bg-white/85 px-3.5 py-1.5 text-xs font-medium text-[#3a3a40] backdrop-blur-md transition-colors hover:border-[#18181b] hover:text-[#18181b] whitespace-nowrap shrink-0 sm:px-4 sm:text-[0.8rem]"
         >
-          <span className="sm:hidden">Shanti APHC</span>
-          <span className="hidden sm:inline">Shanti APHC · Ayurvedic Primary Health Care</span>
+          <span className="sm:hidden">Shanti APHC · Cover</span>
+          <span className="hidden sm:inline">Shanti APHC · Cover Photo</span>
         </button>
 
         <nav
@@ -338,10 +411,9 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => jumpToSlide(activeIndex - 1)}
-            disabled={activeIndex === 0}
-            aria-label="Previous slide"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-[#18181b] transition-colors hover:bg-[#18181b]/[0.07] disabled:cursor-not-allowed disabled:opacity-35"
+            onClick={() => (activeIndex === 0 ? returnToCover() : jumpToSlide(activeIndex - 1))}
+            aria-label={activeIndex === 0 ? 'Return to cover photo' : 'Previous slide'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-[#18181b] transition-colors hover:bg-[#18181b]/[0.07]"
           >
             ←
           </button>
@@ -408,10 +480,11 @@ export default function App() {
             <SlideView
               key={slide.id}
               slide={slide}
-              isActive={idx === activeIndex}
+              isActive={!showCover && idx === activeIndex}
               onJumpToSlide={jumpToSlide}
               onOpenLightbox={(src, caption) => setLightbox({ src, caption })}
               onOpenOverview={() => setOverviewOpen(true)}
+              onReturnToCover={returnToCover}
             />
           ))}
         </div>
@@ -440,6 +513,17 @@ export default function App() {
         })}
       </nav>
 
+      {/* Full-Viewport Cover Photo Stage (Shown Before Presentation Starts) */}
+      <CoverScreen
+        visible={showCover}
+        totalSlides={totalSlides}
+        isFullscreen={isFullscreen}
+        onStart={() => startPresentation(0)}
+        onOpenOverview={() => setOverviewOpen(true)}
+        onToggleFullscreen={toggleFullscreen}
+        onOpenLightbox={(src, caption) => setLightbox({ src, caption })}
+      />
+
       {/* Speaker Notes Drawer */}
       <SpeakerNotesDrawer
         open={notesOpen}
@@ -453,8 +537,9 @@ export default function App() {
         slides={SLIDES}
         activeIndex={activeIndex}
         onClose={() => setOverviewOpen(false)}
-        onSelectSlide={jumpToSlide}
+        onSelectSlide={(idx) => startPresentation(idx)}
         onOpenPoster={(src, caption) => setLightbox({ src, caption })}
+        onShowCover={returnToCover}
       />
 
       {/* Full-Resolution Photo Lightbox */}

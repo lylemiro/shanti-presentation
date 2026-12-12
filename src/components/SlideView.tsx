@@ -17,6 +17,7 @@ interface SlideViewProps {
   onJumpToSlide: (index: number) => void;
   onOpenLightbox: (src: string, caption: string) => void;
   onOpenOverview: () => void;
+  onReturnToCover?: () => void;
 }
 
 export const SlideView: React.FC<SlideViewProps> = ({
@@ -25,6 +26,7 @@ export const SlideView: React.FC<SlideViewProps> = ({
   onJumpToSlide,
   onOpenLightbox,
   onOpenOverview,
+  onReturnToCover,
 }) => {
   const [selectedFoundation, setSelectedFoundation] = useState<string>(FIVE_FOUNDATIONS[0].id);
   const [selectedRoutine, setSelectedRoutine] = useState<string>(DAILY_ROUTINE_STEPS[0].id);
@@ -759,7 +761,7 @@ export const SlideView: React.FC<SlideViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onJumpToSlide(0)}
+                      onClick={() => (onReturnToCover ? onReturnToCover() : onJumpToSlide(0))}
                       className="inline-flex min-h-[40px] items-center rounded-full border border-[#18181b]/20 bg-white/90 px-4 py-2 text-xs font-semibold text-[#18181b] transition-colors hover:border-[#18181b] whitespace-nowrap shrink-0"
                     >
                       ← Replay Presentation

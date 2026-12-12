@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, X } from 'lucide-react';
+import { BookOpen, Image, X } from 'lucide-react';
 import { REFERENCE_POSTER_SRC, SlideDefinition } from '../data/slides';
 
 interface OverviewModalProps {
@@ -9,6 +9,7 @@ interface OverviewModalProps {
   onClose: () => void;
   onSelectSlide: (index: number) => void;
   onOpenPoster: (src: string, caption: string) => void;
+  onShowCover?: () => void;
 }
 
 export const OverviewModal: React.FC<OverviewModalProps> = ({
@@ -18,6 +19,7 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
   onClose,
   onSelectSlide,
   onOpenPoster,
+  onShowCover,
 }) => {
   if (!open) return null;
 
@@ -38,11 +40,25 @@ export const OverviewModal: React.FC<OverviewModalProps> = ({
               Presentation Overview
             </h2>
             <p className="text-xs text-[#57534E]">
-              Ayurvedic Primary Health Care · 9 Slides · Click any slide to jump
+              Ayurvedic Primary Health Care · Cover + 9 Slides · Click any slide to jump
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {onShowCover && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onShowCover();
+                }}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#14532D]/25 bg-white px-3.5 py-2 text-xs font-semibold text-[#14532D] transition-colors hover:bg-[#14532D] hover:text-white whitespace-nowrap shrink-0"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Cover Photo</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
