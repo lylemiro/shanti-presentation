@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Expand, LayoutGrid, Maximize2, Minimize2 } from 'lucide-react';
+import { ArrowRight, Download, Expand, LayoutGrid, Maximize2, Minimize2 } from 'lucide-react';
 import { COVER_MAIN_PHOTO_SRC } from '../data/slides';
 
 interface CoverScreenProps {
@@ -152,6 +152,15 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
           <span>Start Presentation</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
+
+        <a
+          href={`${import.meta.env.BASE_URL}shanti-presentation.pdf`}
+          download="shanti-presentation.pdf"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#14532D]/20 bg-white/85 px-5 py-2.5 text-sm font-semibold text-[#14532D] transition-colors hover:border-[#14532D]/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D] whitespace-nowrap"
+        >
+          <Download className="h-4 w-4" aria-hidden="true" />
+          <span>Download PDF</span>
+        </a>
 
         <div className="hidden items-center gap-2 text-xs text-[#52525b] sm:flex">
           <span className="font-mono-tabular font-medium text-[#18181b]">
