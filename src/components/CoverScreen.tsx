@@ -162,6 +162,15 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
           <span>Download PDF</span>
         </a>
 
+        <a
+          href={`${import.meta.env.BASE_URL}shanti-presentation.pptx`}
+          download="shanti-presentation.pptx"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#14532D]/20 bg-white/85 px-5 py-2.5 text-sm font-semibold text-[#14532D] transition-colors hover:border-[#14532D]/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14532D] whitespace-nowrap"
+        >
+          <Download className="h-4 w-4" aria-hidden="true" />
+          <span>Download PPTX</span>
+        </a>
+
         <div className="hidden items-center gap-2 text-xs text-[#52525b] sm:flex">
           <span className="font-mono-tabular font-medium text-[#18181b]">
             {totalSlides} Slides
